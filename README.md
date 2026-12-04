@@ -51,3 +51,10 @@ at least 85% identity over at least 60% of the gene. Genes without one (9,173 or
 
 SILVA 144 files: https://ftp.arb-silva.de/release_144/Exports/ (downloaded 2026-12-02, MD5 sums checked).
 SILVA data are CC BY 4.0 (SILVA's LICENSE.txt). Code here is MIT.
+
+## Report backup
+
+`report/` is a copy of the write-up as built for cryomics.org: the whole `site/reports/silva144-organelle-labels/`
+folder of the site's repository (the page, `report.json` and the data and images it loads). It is refreshed
+whenever the report changes. The page needs the site's shared `/assets/` styles and script to render, so read
+it at https://cryomics.org/reports/silva144-organelle-labels/.

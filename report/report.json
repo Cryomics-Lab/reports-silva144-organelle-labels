@@ -1,0 +1,51 @@
+{
+  "slug": "silva144-organelle-labels",
+  "title": "Cell-compartment mislabelling of plant SSU rRNA genes in SILVA 144 SSURef",
+  "dek": "SILVA 144 assigns one taxonomy path to all SSU genes in an INSDC record, so nuclear 18S genes on plant chromosomes can inherit a Chloroplast or Mitochondria label from an organelle-type gene in the same record.",
+  "summary": "In SILVA 144 SSURef, 74,563 plant nuclear 18S rRNA genes are labelled Chloroplast and 59,211 Mitochondria, and a further 10,796 organelle-type genes carry the label of the other organelle or a plant taxonomy. The cause is a single taxonomy path per INSDC record. We assign each gene's compartment from its sequence and provide lists of the affected genes, with suggested taxonomy, for SILVA's curators.",
+  "status": "draft",
+  "published": null,
+  "updated": null,
+  "authors": [
+    {
+      "name": "R. Eric Collins",
+      "url": "https://cryomics.org/people.html",
+      "affil": [
+        1
+      ]
+    }
+  ],
+  "affiliations": [
+    "Cryomics Lab, University of Manitoba"
+  ],
+  "ai": {
+    "tools": [
+      "Claude Opus 5.5"
+    ],
+    "role": "identified the pattern in a sequence-composition embedding of SSURef, wrote the analysis code, and drafted the text and figures from SILVA 144's files",
+    "reviewed_by": ["R. Eric Collins"],
+    "reviewed": "2026-12-04"
+  },
+  "code": "https://github.com/Cryomics-Lab/reports-silva144-organelle-labels/tree/12fe66ebde15687f4a355e6797224cf2b468aa8d",
+  "data": [
+    {
+      "label": "SILVA 144 exports",
+      "url": "https://ftp.arb-silva.de/release_144/Exports/"
+    },
+    {
+      "label": "Lists of mislabelled genes and records",
+      "url": "https://github.com/Cryomics-Lab/reports-silva144-organelle-labels/tree/main/results"
+    }
+  ],
+  "doi": null,
+  "thumbnail": "img/thumb.png",
+  "tags": [
+    "SILVA",
+    "rRNA",
+    "taxonomy",
+    "plants",
+    "organelles",
+    "methods"
+  ],
+  "changelog": []
+}

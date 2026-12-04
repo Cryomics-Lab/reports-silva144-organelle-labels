@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- r:head -->
+<title>Cell-compartment mislabelling of plant SSU rRNA genes in SILVA 144 SSURef — Cryomics Lab</title>
+<meta name="description" content="In SILVA 144 SSURef, 74,563 plant nuclear 18S rRNA genes are labelled Chloroplast and 59,211 Mitochondria, and a further 10,796 organelle-type genes carry the label of the other organelle or a plant taxonomy. The cause is a single taxonomy path per INSDC record. We assign each gene&#x27;s compartment from its sequence and provide lists of the affected genes, with suggested taxonomy, for SILVA&#x27;s curators.">
+<link rel="canonical" href="https://cryomics.org/reports/silva144-organelle-labels/">
+<meta name="author" content="R. Eric Collins">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cell-compartment mislabelling of plant SSU rRNA genes in SILVA 144 SSURef">
+<meta property="og:description" content="In SILVA 144 SSURef, 74,563 plant nuclear 18S rRNA genes are labelled Chloroplast and 59,211 Mitochondria, and a further 10,796 organelle-type genes carry the label of the other organelle or a plant taxonomy. The cause is a single taxonomy path per INSDC record. We assign each gene&#x27;s compartment from its sequence and provide lists of the affected genes, with suggested taxonomy, for SILVA&#x27;s curators.">
+<meta property="og:url" content="https://cryomics.org/reports/silva144-organelle-labels/">
+<meta property="og:image" content="https://cryomics.org/reports/silva144-organelle-labels/img/thumb.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204d">
+<link rel="stylesheet" href="/assets/css/report.css?v=20261204d">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<!-- /r:head -->
+<style>
+  /* report-specific styles only; reuse report.css classes first */
+</style>
+</head>
+<body class="report">
+<!-- r:nav -->
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="/">Cryomics Lab</a>
+  <a href="/people.html">People</a>
+  <a href="/projects/">Projects</a>
+  <a href="/publications.html">Publications</a>
+  <a href="/data/">Data</a>
+  <a href="/code/">Code</a>
+  <a href="/reports/">Reports</a>
+  <a href="/outreach/">Outreach</a>
+  <a href="/photos/">Photos</a>
+  <a href="/archives/" class="hide-sm">Archive</a>
+</div></nav>
+<!-- /r:nav -->
+<main>
+<!-- r:title -->
+<header class="r-head">
+<p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
+<h1>Cell-compartment mislabelling of plant SSU rRNA genes in SILVA 144 SSURef</h1>
+<p class="r-dek">SILVA 144 assigns one taxonomy path to all SSU genes in an INSDC record, so nuclear 18S genes on plant chromosomes can inherit a Chloroplast or Mitochondria label from an organelle-type gene in the same record.</p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people.html">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Published</h4><p>unpublished draft</p></div><div><h4>Code &amp; data</h4><p><a href="https://github.com/Cryomics-Lab/reports-silva144-organelle-labels/tree/12fe66ebde15687f4a355e6797224cf2b468aa8d">Code</a><br><a href="https://ftp.arb-silva.de/release_144/Exports/">SILVA 144 exports</a><br><a href="https://github.com/Cryomics-Lab/reports-silva144-organelle-labels/tree/main/results">Lists of mislabelled genes and records</a></p></div></div>
+<p class="r-ai"><strong>How this was made.</strong> Claude Opus 5.5 identified the pattern in a sequence-composition embedding of SSURef, wrote the analysis code, and drafted the text and figures from SILVA 144&#x27;s files. Reviewed for accuracy by R. Eric Collins (2026-12-04).</p>
+</header>
+<!-- /r:title -->
+
+<article class="r-body">
+  <nav class="r-toc"></nav>
+
+  <div class="r-key">
+    <h4>Key findings</h4>
+    <ul>
+      <li>Of the 9,183,096 SSU rRNA genes in SILVA 144 SSURef, 144,570 have a taxonomy that does not match the cellular compartment indicated by their sequence. These include 74,563 plant nuclear 18S genes labelled Chloroplast and 59,211 labelled Mitochondria.</li>
+      <li>SILVA 144 assigns a single taxonomy path to all SSU genes within an INSDC record. None of the 534,589 records containing more than one gene has more than one path.</li>
+      <li>Barley chromosome 6H (OX638754) contains one chloroplast-type 16S gene and 557 nuclear 18S genes; all 559 genes in the record are labelled Chloroplast.</li>
+      <li>Mislabelling also occurs between organelles and in the opposite direction: 9,094 chloroplast-type 16S genes are labelled Mitochondria, and 1,611 mitochondrial-type genes carry a plant (nuclear) taxonomy. Free-living cyanobacteria are not affected.</li>
+    </ul>
+  </div>
+
+  <h2 id="introduction">Introduction</h2>
+  <p>SILVA is a widely used reference database for small-subunit (SSU) rRNA genes
+  <cite data-ref="quast2013"></cite>. Release 144 expanded the SSURef set (the nearly full-length, quality-filtered
+  genes) from 2.2 million genes in release 138.2 to 9.2 million. Most of this increase comes from genome assemblies:
+  64% of SSURef genes (5,879,799) were found only by RNAmmer gene prediction <cite data-ref="lagesen2007"></cite>,
+  rather than annotated by the submitter, and 6,084,321 derive from whole-genome-shotgun records. According to the
+  release notes, curation in release 144 covered only prokaryotes; eukaryotic sequences were added but "have not yet been curated", and
+  they are classified by "the existing groups in the SILVA guide tree".</p>
+  <p>Here we determine why SSURef genes labelled Chloroplast or Mitochondria group with plant nuclear genes in a
+  sequence-composition map, which of the two labels is inconsistent with the sequence, and how many genes are
+  affected.</p>
+  <aside class="r-side">In SILVA's taxonomy, plastids are the order Chloroplast within Cyanobacteriota, and
+  mitochondria are the family Mitochondria within Rickettsiales (Alphaproteobacteria). Both are filed under
+  Bacteria.</aside>
+
+  <h2 id="earthdna">The pattern on the EarthDNA globe</h2>
+  <p><a href="https://microscape.app/earthdna/silva-ref">EarthDNA</a> places every SSURef gene on a sphere by its
+  5-mer composition, so that similar sequences lie close together
+  (<a href="https://github.com/rec3141/earthdna">code</a>). With SILVA 144's labels, the Chloroplast and
+  Mitochondria taxa each occupy two regions of this map (<a data-fig="fig-earthdna"></a>): compact clusters among
+  the bacteria, and a large area in the eukaryote half of the map that coincides with the land-plant (Embryophyta)
+  genes.</p>
+
+  <figure id="fig-earthdna" class="l-wide">
+    <img src="img/earthdna-flat.jpg" width="889" height="1497" loading="lazy" style="width:100%;max-width:889px;height:auto;display:block;margin:0 auto"
+      alt="Three equal-area maps of the EarthDNA SSURef globe with one taxon highlighted in each. Embryophyta fills a large area in the eukaryote half of the map. Chloroplast and Mitochondria each appear both as compact clusters among the bacteria and as a dense area within the Embryophyta region.">
+    <figcaption>Screenshots of the EarthDNA SSURef globe (microscape.app, similarity layout, equal-area view) with
+    SILVA 144's labels, highlighting Embryophyta, Chloroplast and Mitochondria in turn. By sequence, 96% of the
+    Chloroplast- and Mitochondria-labelled genes among the bacteria are organelle-type, whereas 91% of those in the
+    eukaryote half, within the land-plant region, are nuclear 18S (compartment assignment as described below).</figcaption>
+  </figure>
+
+  <h2 id="one-label">Taxonomy is assigned per record</h2>
+  <p>A SILVA sequence id is the INSDC record's accession followed by the gene's start and stop
+  (<code>OX638754.81321055.81322855</code>), so one record can contribute many genes. A plant chromosome assembly
+  may contribute hundreds, because its rDNA arrays contain tandem copies of the nuclear 18S gene. In SILVA 144, 534,589 records
+  contribute more than one SSURef gene, and in none of them do two genes carry different taxonomy paths, either in
+  the fasta headers or in SILVA's separate <code>taxmap_slv_ssu_ref144</code> file. SILVA's export README states that "different rRNA regions of the same INSDC entry (genome) may be assigned to multiple paths",
+  but we found no such case in release 144.</p>
+  <p>Plant nuclear genomes also contain organelle DNA. Transfer of chloroplast and mitochondrial DNA to the
+  nucleus is ongoing, and large plant genomes contain many such insertions <cite data-ref="richly2004"></cite>. A
+  chromosome can therefore contain a chloroplast-type 16S or mitochondrial-type SSU gene in addition to its nuclear
+  rDNA. When a single label is applied to the whole record, one of the two gene types is necessarily mislabelled.</p>
+
+  <h2 id="compartments">Compartment assignment from sequence</h2>
+  <p>To assign each gene to a compartment independently of SILVA's taxonomy, we built a reference panel from SILVA
+  genes whose submitters recorded the compartment in the source record. The panel contains 1,500 genes from plant records
+  marked <code>/organelle=plastid</code> and 1,128 from records marked <code>/organelle=mitochondrion</code>. Genes
+  from mitochondrial records that resemble plastid or nuclear genes were removed, because plant mitochondrial genomes
+  also contain plastid DNA. The panel also contains 462 nuclear 18S genes annotated by their submitters. We then searched every gene labelled
+  Chloroplast or Mitochondria against the panel with blastn <cite data-ref="camacho2009"></cite>. The same search was applied to
+  every eukaryote-labelled plant gene whose length is unlike a nuclear 18S, and to a random sample of 30,000
+  Embryophyta-labelled genes as a baseline. A gene is assigned the compartment of its best hit when that hit covers at least
+  60% of the gene at 85% identity or more.</p>
+
+  <figure id="fig-compartments" class="l-wide">
+    <div class="r-fig-ctl">
+      <label><input type="radio" name="cmp-mode" value="pct" checked> Percent</label>
+      <label><input type="radio" name="cmp-mode" value="n"> Genes</label>
+    </div>
+    <div class="r-legend" id="cmp-legend"></div>
+    <div id="cmp-chart"></div>
+    <figcaption>SILVA label compared with the compartment assigned from sequence. A quarter of genes labelled
+    Chloroplast and nearly two thirds of genes labelled Mitochondria are nuclear 18S. Embryophyta labels are
+    consistent with sequence: 99.2% of the random sample is nuclear, and none is chloroplast-type. Hover over a bar for counts.</figcaption>
+    <details class="r-table" id="cmp-table"></details>
+  </figure>
+
+  <p>The assignments are consistent with gene length, which the search does not use (<a data-fig="fig-lengths"></a>). Genes assigned
+  to the nucleus have a modal length of about 1,800 nt, as expected for plant 18S; chloroplast-type 16S genes are
+  about 1,470 nt and plant mitochondrial-type SSU genes about 1,900 nt, irrespective of their SILVA label.</p>
+
+  <figure id="fig-lengths" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>SILVA label
+        <select id="len-label">
+          <option value="Chloroplast">Chloroplast</option>
+          <option value="Mitochondria">Mitochondria</option>
+          <option value="Eukaryota">Eukaryote, organelle-like length</option>
+        </select></label>
+    </div>
+    <div class="r-legend" id="len-legend"></div>
+    <div id="len-chart"></div>
+    <figcaption>Length distribution of genes with each SILVA label, by compartment assigned from sequence
+    (20 nt bins; unassigned genes omitted). Each compartment retains its characteristic length regardless of label.</figcaption>
+    <details class="r-table" id="len-table"></details>
+  </figure>
+
+  <h2 id="barley">Example: barley chromosome 6H</h2>
+  <p>Barley (<i>Hordeum vulgare</i>) has more SSURef genes than any other genus (349,587), ahead of
+  <i>Streptococcus</i> and <i>Escherichia</i>. Most derive from barley pan-genome assemblies, in which long reads
+  resolve complete rDNA arrays. Chromosome 6H of one assembly (<code>OX638754</code>) contributes 559 genes: 556 tandem 18S copies
+  spaced about 9.8 kb apart across 81.3–86.8 Mb, a partial 18S at the end of the array, one chloroplast-type 16S gene
+  at 307.8 Mb (96.2% identical to a plastid panel gene), and one unassigned gene at 275.3 Mb
+  (<a data-fig="fig-barley"></a>). All 559 are labelled Chloroplast in SILVA 144. The second 6H assembly in SSURef
+  (<code>OX460290</code>, 579 genes) shows the same arrangement and the same label.</p>
+
+  <figure id="fig-barley" class="l-wide">
+    <div class="r-fig-ctl">
+      <label><input type="radio" name="bar-zoom" value="all" checked> All genes</label>
+      <label><input type="radio" name="bar-zoom" value="array"> rDNA array (81.3–86.8 Mb)</label>
+    </div>
+    <div class="r-legend" id="bar-legend"></div>
+    <div id="bar-chart"></div>
+    <figcaption>All SSURef genes on barley chromosome 6H (OX638754), by position, coloured by the compartment assigned
+    from sequence. All are labelled Chloroplast in SILVA 144. Points are offset vertically so that overlapping genes
+    remain visible. Hover over a point for its coordinates and length.</figcaption>
+    <details class="r-table" id="bar-table"></details>
+  </figure>
+
+  <p>The rule by which a record's single label is chosen could not be determined from the released files. It does not
+  follow the first or last gene by position, nor the majority, since nuclear genes far outnumber organelle-type genes
+  in these records. Nor does it follow the genes retained in the 99% non-redundant set: in OX638754 the five NR99
+  members are nuclear 18S copies, also labelled Chloroplast, so the curated guide tree itself contains nuclear 18S
+  genes classified as Chloroplast. The pattern resembles a known issue listed for release 144, in which entries whose
+  EMBL files contained more than one classification "always have been assigned to the last organism name given",
+  applied here to the taxonomy path. This is our interpretation and has not been confirmed by SILVA. Of the nuclear genes found under organelle
+  labels, 98.3% are in records that also contain an organelle-type gene.</p>
+  <p>SILVA's published counts are consistent with this. The 144 release page gives SSURef 6,143,152 Bacteria and 2,868,167
+  Eukaryota. The taxonomy paths in the SSURef fasta give 6,279,483 Bacteria and 2,731,838 Eukaryota:
+  136,331 more Bacteria and 136,329 fewer Eukaryota. The difference is close to the net 132,163 genes that
+  reassignment by sequence moves from Bacteria to Eukaryota.</p>
+
+  <h2 id="hosts">Affected records and hosts</h2>
+  <p>The 144,570 mislabelled genes come from 6,824 INSDC records, nearly all plant
+  chromosome or scaffold assemblies (<a data-fig="fig-hosts"></a>). Barley accounts for 26,377 genes and bread
+  wheat for 11,552, most of the latter nuclear 18S labelled Mitochondria, followed by radish, quinoa, <i>Ehretia</i>,
+  einkorn wheat, pepper, pea and peanut.</p>
+
+  <figure id="fig-hosts" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Show <select id="host-n"><option value="15">top 15</option><option value="30">top 30</option></select></label>
+    </div>
+    <div class="r-legend" id="host-legend"></div>
+    <div id="host-chart"></div>
+    <figcaption>Host species with the most mislabelled genes, by type of mislabelling. Hover over a
+    bar for counts.</figcaption>
+    <details class="r-table" id="host-table"></details>
+  </figure>
+
+  <h2 id="discussion">Discussion</h2>
+  <p>Users of SILVA 144 SSURef should be aware that Chloroplast and Mitochondria labels on genes from plant genome
+  records are frequently inconsistent with the sequence. A pipeline that removes "chloroplast" and "mitochondria" reads before analysing a community, as
+  amplicon studies of plant-associated microbes often do, will also remove reads matching plant nuclear 18S. Conversely,
+  an analysis restricted to Eukaryota will omit them. The errors sit in SSURef and in the NR99 set built from it,
+  so classifiers trained on either inherit them. The full SSUParc set uses the same per-record taxonomy and is
+  likely to be affected as well; we have not examined it.</p>
+  <p>The approach has several limitations. The nuclear component of the panel is small (462 submitter-annotated plant 18S genes); plant nuclear 18S is conserved enough
+  for these to represent land plants well, but algae may be less well represented. A total of 9,173 organelle-labelled
+  genes had no qualifying hit and were left unassigned. Only genes
+  labelled Chloroplast or Mitochondria, and eukaryote-labelled plant genes of organelle-like length, were examined. A mitochondrial-type gene of
+  nuclear 18S length labelled as a plant would be missed, although the random sample suggests these are rare (2 in
+  30,000). Algal and protist hosts outside the EMBL plant division were not searched as eukaryote-labelled genes.</p>
+  <p>Lists of the affected genes and records, prepared for SILVA's curators, are available in the
+  <a href="https://github.com/Cryomics-Lab/reports-silva144-organelle-labels/tree/main/results">report's repository</a>:
+  <code>silva144_ssuref_wrong_compartment.tsv.gz</code>, one row per gene, gives the SILVA id, SILVA's path, the
+  compartment assigned from sequence, the best panel hit, its identity and a suggested path.
+  <code>silva144_ssuref_records.tsv.gz</code> gives one row per affected record.</p>
+
+  <h2 id="methods">Methods</h2>
+  <p><b>Data.</b> SILVA release 144 SSURef: <code>SILVA_144_SSURef_tax_silva_trunc.fasta.gz</code>,
+  <code>SILVA_144_SSURef.full_metadata.gz</code>, <code>taxmap_slv_ssu_ref144.txt.gz</code>,
+  <code>SILVA_144_SSURef_Nr99.full_metadata.gz</code> and <code>tax_slv_ssu_144.txt.gz</code>, downloaded on
+  2 December 2026 from <a href="https://ftp.arb-silva.de/release_144/Exports/">ftp.arb-silva.de</a>. MD5 sums were
+  checked against SILVA's.</p>
+  <p><b>Compartment assignment.</b> <code>organelle_check.py</code> builds the reference panel
+  from the full metadata. Plastid genes are from EMBL division PLN with <code>/organelle</code> plastid (random
+  1,500 of 94,539). Mitochondrial genes are PLN with <code>/organelle</code> mitochondrion (1,500 of 5,606). Nuclear
+  genes are PLN with no <code>/organelle</code>, from standard (STD) entries, with a submitter-annotated rRNA
+  feature (not RNAmmer) and "18S" in the description (all 462). Panel genes from mitochondrial or nuclear records were
+  dropped when they matched a plastid panel gene, and mitochondrial genes when they matched a nuclear panel gene, at
+  ≥90% identity over ≥70% of their length. 372 mitochondrial genes were dropped, leaving 1,500 plastid, 1,128
+  mitochondrial and 462 nuclear genes. Queries were searched with BLAST+ 2.12 <code>blastn -task megablast
+  -evalue 1e-30 -max_target_seqs 5</code>, and each query was assigned the compartment of its highest-bitscore hit when that hit had ≥85%
+  identity over ≥60% of the query. Suggested paths are the most common eukaryote path of their host genus in the
+  same fasta (nuclear calls), or SILVA's Chloroplast or Mitochondria path (organelle calls).</p>
+  <p><b>Code.</b> The analysis code for this report and the lists of genes and records are in
+  <a href="https://github.com/Cryomics-Lab/reports-silva144-organelle-labels">Cryomics-Lab/reports-silva144-organelle-labels</a>.
+  <code>organelle_check.py</code> is maintained in
+  <a href="https://github.com/rec3141/earthdna">rec3141/earthdna</a>.</p>
+</article>
+
+<div class="r-appendix">
+  <div id="r-footnotes"></div>
+  <div id="r-references"></div>
+<!-- r:cite -->
+<h3>Citation</h3><p>R. Eric Collins (2026). Cell-compartment mislabelling of plant SSU rRNA genes in SILVA 144 SSURef. <em>Cryomics Lab Reports</em>. <a href="https://cryomics.org/reports/silva144-organelle-labels/">https://cryomics.org/reports/silva144-organelle-labels/</a></p><pre>@article{collins2026silva,
+  author = {R. Eric Collins},
+  title = {Cell-compartment mislabelling of plant SSU rRNA genes in SILVA 144 SSURef},
+  journal = {Cryomics Lab Reports},
+  year = {2026},
+  url = {https://cryomics.org/reports/silva144-organelle-labels/}
+}</pre>
+<p>Reports are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code under the licence of its repository.</p>
+<!-- /r:cite -->
+</div>
+</main>
+
+<script type="application/json" id="r-refs">
+{
+  "quast2013": {"authors": ["Quast C", "Pruesse E", "Yilmaz P", "Gerken J", "Schweer T", "Yarza P", "Peplies J", "Glöckner FO"],
+    "title": "The SILVA ribosomal RNA gene database project: improved data processing and web-based tools",
+    "venue": "Nucleic Acids Research 41:D590–D596", "year": 2013, "doi": "10.1093/nar/gks1219"},
+  "lagesen2007": {"authors": ["Lagesen K", "Hallin P", "Rødland EA", "Staerfeldt HH", "Rognes T", "Ussery DW"],
+    "title": "RNAmmer: consistent and rapid annotation of ribosomal RNA genes",
+    "venue": "Nucleic Acids Research 35:3100–3108", "year": 2007, "doi": "10.1093/nar/gkm160"},
+  "camacho2009": {"authors": ["Camacho C", "Coulouris G", "Avagyan V", "Ma N", "Papadopoulos J", "Bealer K", "Madden TL"],
+    "title": "BLAST+: architecture and applications", "venue": "BMC Bioinformatics 10:421", "year": 2009,
+    "doi": "10.1186/1471-2105-10-421"},
+  "richly2004": {"authors": ["Richly E", "Leister D"], "title": "NUPTs in sequenced eukaryotes and their genomic organization in relation to NUMTs",
+    "venue": "Molecular Biology and Evolution 21:1972–1980", "year": 2004, "doi": "10.1093/molbev/msh210"}
+}
+</script>
+<!-- r:foot -->
+<footer><div class="foot-in">
+  <div>© 2026 R. Eric Collins · Winnipeg, Manitoba</div>
+  <div>
+    <a href="https://scholar.google.com/citations?user=St9qTsMAAAAJ&hl=en">Scholar</a> ·
+    <a href="https://github.com/rec3141">GitHub</a> ·
+    <a href="https://orcid.org/0000-0002-5858-2395">ORCID</a> ·
+    <a href="https://bsky.app/profile/eric.cryomics.org">Bluesky</a> ·
+    <a href="https://bsky.app/profile/lab.cryomics.org">Lab Bluesky</a> ·
+    <a href="https://x.com/rec3141">X</a> ·
+    <a href="/photos/">Photos</a>
+    &nbsp; <button class="themed" onclick="tt()">theme</button>
+  </div>
+</div></footer>
+<script>
+function tt(){var r=document.documentElement,c=r.getAttribute('data-theme');
+var n=c==='dark'?'light':(c==='light'?'dark':(matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
+r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
+(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<script src="/assets/js/report.js?v=20261204d"></script>
+<!-- /r:foot -->
+<script>
+/* Figures: plain SVG. Fixed colour slots: chloroplast 0, mitochondrion 1, nuclear 2; "no call" uses the muted axis grey. */
+(function () {
+  const SLOT = { chloroplast: 0, mitochondrion: 1, nuclear: 2 };
+  const CALLS = ["chloroplast", "mitochondrion", "nuclear"];
+  const col = k => k === "no call" || k === "no_call" ? Report.css("--axis") : Report.color(SLOT[k]);
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const legend = (id, keys) => document.getElementById(id).innerHTML =
+    keys.map(k => `<span><i style="background:${col(k)}"></i>${k}</span>`).join("");
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const D = "data/";
+  // round tick values from 0 to at least max, about n of them
+  const niceTicks = (max, n) => {
+    const raw = max / Math.max(1, n), mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag, out = [];
+    for (let v = 0; v <= max + step * 0.999; v += step) out.push(v);
+    return out;
+  };
+
+  // ---- Figure: SILVA label x compartment, stacked horizontal bars
+  Report.csv(D + "compartments.csv").then(rows => {
+    const el = document.getElementById("cmp-chart"), tip = Report.tip(el);
+    const keys = ["chloroplast", "mitochondrion", "nuclear", "no_call"];
+    const name = k => k === "no_call" ? "no call" : k;
+    let mode = "pct";
+    function draw() {
+      const W = el.clientWidth || 640, bh = 30, gap = 18, m = { l: 210, r: 20, t: 6, b: 30 };
+      const H = m.t + m.b + rows.length * (bh + gap);
+      const max = mode === "pct" ? 100 : Math.max(...rows.map(r => r.total));
+      const sx = v => m.l + v / max * (W - m.l - m.r);
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Share of genes in each compartment, by SILVA label">`;
+      const ticks = mode === "pct" ? [0, 25, 50, 75, 100] : niceTicks(max, W < 500 ? 2 : 4).filter(v => v <= max);
+      s += '<g class="grid">' + ticks.map(v => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}"/>`).join("") + "</g>";
+      s += '<g class="axis">' + ticks.map(v => `<text x="${sx(v)}" y="${H - m.b + 18}" text-anchor="middle">${mode === "pct" ? v + "%" : fmt(v)}</text>`).join("") + "</g>";
+      rows.forEach((r, j) => {
+        const y = m.t + j * (bh + gap);
+        s += `<text x="${m.l - 10}" y="${y + bh / 2 + 4}" text-anchor="end" style="fill:var(--ink)">${esc(r.silva_label)}</text>`;
+        let x0 = 0;
+        for (const k of keys) {
+          const v = mode === "pct" ? 100 * r[k] / r.total : r[k];
+          if (v > 0) s += `<rect x="${sx(x0)}" y="${y}" width="${Math.max(0.5, sx(x0 + v) - sx(x0) - 1)}" height="${bh}" fill="${col(k)}" data-r="${j}" data-k="${k}"/>`;
+          x0 += v;
+        }
+      });
+      el.innerHTML = s + "</svg>";
+      el.querySelectorAll("rect[data-k]").forEach(b => {
+        b.addEventListener("mousemove", ev => {
+          const r = rows[+b.dataset.r], k = b.dataset.k, box = el.getBoundingClientRect();
+          tip.show(`<b>${esc(r.silva_label)}</b><br>${name(k)}: ${fmt(r[k])} (${(100 * r[k] / r.total).toFixed(1)}%)<br>of ${fmt(r.total)} genes`, ev.clientX - box.left, ev.clientY - box.top);
+        });
+        b.addEventListener("mouseleave", () => tip.hide());
+      });
+      legend("cmp-legend", ["chloroplast", "mitochondrion", "nuclear", "no call"]);
+    }
+    document.querySelectorAll('input[name="cmp-mode"]').forEach(i => i.addEventListener("change", () => { mode = i.value; draw(); }));
+    Report.table(document.getElementById("cmp-table"),
+      [{ key: "silva_label", label: "SILVA label" }].concat(keys.map(k => ({ key: k, label: name(k), fmt }))).concat([{ key: "total", fmt }]), rows);
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  });
+
+  // ---- Figure: lengths by call, one SILVA label at a time
+  Report.csv(D + "lengths.csv").then(rows => {
+    const el = document.getElementById("len-chart"), sel = document.getElementById("len-label"), tip = Report.tip(el);
+    function draw() {
+      const lab = sel.value, W = el.clientWidth || 640, H = 300, m = { l: 64, r: 20, t: 10, b: 36 };
+      const sub = rows.filter(r => r.silva_label === lab);
+      const xs = []; for (let x = 1200; x <= 2100; x += 20) xs.push(x);
+      const val = {}; CALLS.forEach(c => val[c] = Object.fromEntries(xs.map(x => [x, 0])));
+      sub.forEach(r => { if (val[r.call]) val[r.call][r.length] = r.n; });
+      const yt = niceTicks(Math.max(1, ...CALLS.flatMap(c => xs.map(x => val[c][x]))), 4), max = yt[yt.length - 1];
+      const sx = x => m.l + (x - 1200) / 900 * (W - m.l - m.r), sy = v => H - m.b - v / max * (H - m.t - m.b);
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Gene length by compartment for genes labelled ${esc(lab)}">`;
+      s += '<g class="grid">' + yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${m.l - 8}" y="${sy(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("") + "</g>";
+      s += '<g class="axis">' + [1200, 1400, 1600, 1800, 2000].map(x => `<text x="${sx(x)}" y="${H - m.b + 18}" text-anchor="middle">${x}</text>`).join("") +
+        `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">length (nt)</text><line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/></g>`;
+      for (const c of CALLS) {
+        if (!xs.some(x => val[c][x])) continue;
+        s += `<path d="${xs.map((x, i) => (i ? "L" : "M") + sx(x + 10).toFixed(1) + "," + sy(val[c][x]).toFixed(1)).join("")}" fill="none" stroke="${col(c)}" stroke-width="2"/>`;
+      }
+      s += `<line id="len-x" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="3 3" visibility="hidden"/>`;
+      s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="len-hit"/></svg>`;
+      el.innerHTML = s;
+      const hit = el.querySelector("#len-hit"), cross = el.querySelector("#len-x");
+      hit.addEventListener("mousemove", ev => {
+        const b = el.getBoundingClientRect(), px = ev.clientX - b.left;
+        const x = Math.max(1200, Math.min(2100, 1200 + Math.floor((px - m.l) / (W - m.l - m.r) * 900 / 20) * 20));
+        cross.setAttribute("x1", sx(x + 10)); cross.setAttribute("x2", sx(x + 10)); cross.setAttribute("visibility", "visible");
+        tip.show(`<b>${x}–${x + 19} nt</b><br>` + CALLS.map(c => `${c}: ${fmt(val[c][x])}`).join("<br>"), sx(x + 10), ev.clientY - b.top);
+      });
+      hit.addEventListener("mouseleave", () => { tip.hide(); cross.setAttribute("visibility", "hidden"); });
+      legend("len-legend", CALLS);
+      Report.table(document.getElementById("len-table"), [{ key: "length", label: "length bin (nt)" }].concat(CALLS.map(c => ({ key: c, fmt }))),
+        xs.filter(x => CALLS.some(c => val[c][x])).map(x => Object.fromEntries([["length", x]].concat(CALLS.map(c => [c, val[c][x]])))));
+    }
+    sel.addEventListener("change", draw);
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  });
+
+  // ---- Figure: barley chromosome 6H
+  Report.csv(D + "barley_6H.csv").then(rows => {
+    const el = document.getElementById("bar-chart"), tip = Report.tip(el);
+    rows.forEach((r, i) => r.j = ((i * 0.6180339887) % 1));      // fixed vertical spread
+    let zoom = "all";
+    function draw() {
+      const W = el.clientWidth || 640, H = 190, m = { l: 20, r: 20, t: 14, b: 36 };
+      const [x0, x1] = zoom === "all" ? [0, Math.ceil(Math.max(...rows.map(r => r.stop)) / 50e6) * 50e6] : [81.2e6, 86.9e6];
+      const sx = x => m.l + (x - x0) / (x1 - x0) * (W - m.l - m.r), sy = j => m.t + 8 + j * (H - m.t - m.b - 16);
+      const ticks = [];
+      if (zoom === "all") for (let x = x0; x <= x1 + 1; x += 50e6) ticks.push(x);
+      else for (let x = 81.5e6; x <= x1; x += 1e6) ticks.push(x);
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="SSU genes along barley chromosome 6H, coloured by compartment">`;
+      s += '<g class="grid">' + ticks.map(x => `<line x1="${sx(x)}" x2="${sx(x)}" y1="${m.t}" y2="${H - m.b}"/>`).join("") + "</g>";
+      s += '<g class="axis">' + ticks.map(x => `<text x="${sx(x)}" y="${H - m.b + 18}" text-anchor="middle">${zoom === "all" ? x / 1e6 : (x / 1e6).toFixed(1)}</text>`).join("") +
+        `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">position on chromosome 6H (Mb)</text></g>`;
+      const order = rows.slice().sort((a, b) => (a.call === "nuclear") - (b.call === "nuclear")).reverse();  // organelle genes on top
+      for (const r of order) {
+        const mid = (r.start + r.stop) / 2;
+        if (mid < x0 || mid > x1) continue;
+        const big = r.call !== "nuclear";
+        s += `<circle cx="${sx(mid).toFixed(1)}" cy="${sy(r.j).toFixed(1)}" r="${big ? 7 : 4}" fill="${col(r.call)}" stroke="var(--paper)" stroke-width="${big ? 1.5 : 0.5}"/>`;
+      }
+      el.innerHTML = s + "</svg>";
+      const svg = el.querySelector("svg");
+      svg.addEventListener("mousemove", ev => {
+        const b = el.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+        let best = null, bd = 144;
+        for (const r of rows) {
+          const mid = (r.start + r.stop) / 2; if (mid < x0 || mid > x1) continue;
+          const d = (sx(mid) - px) ** 2 + (sy(r.j) - py) ** 2; if (d < bd) { bd = d; best = r; }
+        }
+        if (!best) return tip.hide();
+        tip.show(`<b>${fmt(best.start)}–${fmt(best.stop)}</b><br>${best.length} nt · sequence: ${best.call}<br>SILVA label: ${esc(best.silva_label)}`, px, py);
+      });
+      svg.addEventListener("mouseleave", () => tip.hide());
+      legend("bar-legend", ["chloroplast", "nuclear", "no call"]);
+    }
+    document.querySelectorAll('input[name="bar-zoom"]').forEach(i => i.addEventListener("change", () => { zoom = i.value; draw(); }));
+    const c = {}; rows.forEach(r => c[r.call] = (c[r.call] || 0) + 1);
+    Report.table(document.getElementById("bar-table"), [{ key: "start", fmt }, { key: "stop", fmt }, { key: "length" }, { key: "call", label: "sequence" }, { key: "silva_label", label: "SILVA label" }],
+      rows.filter(r => r.call !== "nuclear" || r.length < 1700).concat([{ start: "", stop: "", length: "", call: `+ ${fmt(rows.filter(r => r.call === "nuclear" && r.length >= 1700).length)} full-length nuclear 18S`, silva_label: "Chloroplast" }]));
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  });
+
+  // ---- Figure: hosts
+  Report.csv(D + "hosts.csv").then(rows => {
+    const el = document.getElementById("host-chart"), sel = document.getElementById("host-n"), tip = Report.tip(el);
+    const kinds = Object.keys(rows[0]).filter(k => k !== "organism" && k !== "total");
+    // colour by the gene's actual compartment; the SILVA label it moved from is in the tooltip and table
+    const kcol = k => col(k.split(" to ")[1]);
+    const short = k => `${k.split(" to ")[0]} → ${k.split(" to ")[1]}`;
+    function draw() {
+      const n = +sel.value, sub = rows.slice(0, n), W = el.clientWidth || 640, bh = 16, gap = 6, m = { l: 190, r: 24, t: 6, b: 30 };
+      const ticks = niceTicks(Math.max(...sub.map(r => r.total)), W < 500 ? 2 : 5), max = ticks[ticks.length - 1];
+      const H = m.t + m.b + sub.length * (bh + gap);
+      const sx = v => m.l + v / max * (W - m.l - m.r);
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Host species with the most mislabelled genes">`;
+      s += '<g class="grid">' + ticks.map(v => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}"/>`).join("") + "</g>";
+      s += '<g class="axis">' + ticks.map(v => `<text x="${sx(v)}" y="${H - m.b + 18}" text-anchor="middle">${fmt(v)}</text>`).join("") + "</g>";
+      sub.forEach((r, j) => {
+        const y = m.t + j * (bh + gap);
+        s += `<text x="${m.l - 8}" y="${y + bh / 2 + 4}" text-anchor="end" style="fill:var(--ink);font-style:italic">${esc(r.organism)}</text>`;
+        let x0 = 0;
+        for (const k of kinds) if (r[k] > 0) { s += `<rect x="${sx(x0)}" y="${y}" width="${Math.max(0.5, sx(x0 + r[k]) - sx(x0) - 1)}" height="${bh}" fill="${kcol(k)}" data-r="${j}"/>`; x0 += r[k]; }
+      });
+      el.innerHTML = s + "</svg>";
+      el.querySelectorAll("rect[data-r]").forEach(b => {
+        b.addEventListener("mousemove", ev => {
+          const r = sub[+b.dataset.r], box = el.getBoundingClientRect();
+          tip.show(`<b><i>${esc(r.organism)}</i></b><br>` + kinds.filter(k => r[k] > 0).map(k => `${short(k)}: ${fmt(r[k])}`).join("<br>") + `<br>total ${fmt(r.total)}`, ev.clientX - box.left, ev.clientY - box.top);
+        });
+        b.addEventListener("mouseleave", () => tip.hide());
+      });
+      document.getElementById("host-legend").innerHTML = CALLS.map(c => `<span><i style="background:${col(c)}"></i>assigned ${c}</span>`).join("");
+      Report.table(document.getElementById("host-table"), [{ key: "organism" }].concat(kinds.map(k => ({ key: k, label: short(k), fmt }))).concat([{ key: "total", fmt }]), sub);
+    }
+    sel.addEventListener("change", draw);
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  });
+})();
+</script>
+</body></html>

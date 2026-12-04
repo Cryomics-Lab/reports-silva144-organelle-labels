@@ -1,0 +1,20 @@
+{
+ "queried": 475635,
+ "moved": 144570,
+ "records": 6824,
+ "by_move": {
+  "Eukaryota to mitochondrion": 1611,
+  "Chloroplast to mitochondrion": 91,
+  "Mitochondria to chloroplast": 9094,
+  "Chloroplast to nuclear": 74563,
+  "Mitochondria to nuclear": 59211
+ },
+ "flags_before": {
+  "domain": 118230,
+  "phylum": 23147
+ },
+ "flags_after": {
+  "domain": 2068,
+  "phylum": 5664
+ }
+}
